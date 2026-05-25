@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyprien Enon — Stratégie Digitale & IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── RESET & BASE ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #05050d;
+      --bg2:       #0c0c1e;
+      --surface:   #111128;
+      --border:    rgba(90,110,255,.15);
+      --blue:      #4f6cff;
+      --blue-light:#7d96ff;
+      --cyan:      #38e8ff;
+      --white:     #f4f4ff;
+      --muted:     #7a7a9d;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --radius:    16px;
+      --gutter:    clamp(24px, 5vw, 80px);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    ::selection { background: var(--blue); color: #fff; }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+    /* ── CURSOR ── */
+    .cursor {
+      width: 10px; height: 10px;
+      background: var(--cyan);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transition: transform .1s, width .2s, height .2s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid rgba(79,108,255,.5);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transition: transform .18s ease-out, width .2s, height .2s;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .025;
+      pointer-events: none; z-index: 9990;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px var(--gutter);
+      background: rgba(5,5,13,.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: var(--font-head);
+      font-weight: 800; font-size: 1.1rem;
+      letter-spacing: -.02em;
+    }
+    .nav-logo span { color: var(--blue); }
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a {
+      font-size: .85rem; font-weight: 500; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--muted);
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--blue);
+      color: #fff;
+      padding: 10px 22px;
+      border-radius: 100px;
+      font-size: .85rem; font-weight: 600;
+      transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: var(--blue-light); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 140px var(--gutter) 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79,108,255,.18) 0%, transparent 70%);
+      top: -100px; left: -100px;
+      pointer-events: none;
+      animation: pulse 6s ease-in-out infinite;
+    }
+    .hero-glow2 {
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,232,255,.1) 0%, transparent 70%);
+      bottom: 0; right: 100px;
+      pointer-events: none;
+      animation: pulse 8s ease-in-out infinite reverse;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.15);opacity:.7} }
+
+    .hero-content { position: relative; z-index: 1; max-width: 900px; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(79,108,255,.12);
+      border: 1px solid rgba(79,108,255,.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: .8rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 32px;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan);
+      animation: blink 1.8s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(3rem, 8vw, 7.5rem);
+      font-weight: 800; line-height: .95;
+      letter-spacing: -.04em;
+      margin-bottom: 28px;
+    }
+    .hero-title .accent { color: var(--blue); }
+    .hero-title .stroke {
+      -webkit-text-stroke: 2px rgba(255,255,255,.25);
+      color: transparent;
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      color: var(--muted); max-width: 540px;
+      margin-bottom: 44px; font-weight: 300;
+    }
+
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue);
+      color: #fff;
+      padding: 16px 32px; border-radius: 100px;
+      font-weight: 600; font-size: .95rem;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 0 30px rgba(79,108,255,.3);
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 40px rgba(79,108,255,.45); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 16px 32px; border-radius: 100px;
+      font-weight: 500; font-size: .95rem;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-ghost:hover { border-color: rgba(79,108,255,.5); color: var(--white); }
+
+    .hero-stats {
+      display: flex; gap: 48px; flex-wrap: wrap;
+      margin-top: 72px; padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 800; color: var(--white);
+    }
+    .stat-num span { color: var(--blue); }
+    .stat-label { font-size: .8rem; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: .05em; }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--bg2);
+    }
+    .marquee-track {
+      display: flex; gap: 0;
+      animation: marquee 20s linear infinite;
+      width: max-content;
+    }
+    .marquee-item {
+      display: flex; align-items: center; gap: 24px;
+      padding: 0 40px;
+      font-size: .85rem; font-weight: 500; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted);
+      white-space: nowrap;
+    }
+    .marquee-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ── SECTION LAYOUT ── */
+    section { padding: 100px var(--gutter); }
+    .section-label {
+      display: inline-block;
+      font-size: .75rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--blue);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -.03em;
+      margin-bottom: 20px;
+    }
+    .section-sub { color: var(--muted); max-width: 500px; }
+
+    /* ── TOOLS SECTION ── */
+    #outils { background: var(--bg2); }
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px; margin-top: 56px;
+    }
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color .2s, transform .2s;
+    }
+    .tool-card:hover { border-color: rgba(79,108,255,.4); transform: translateY(-4px); }
+    .tool-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: rgba(79,108,255,.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; margin-bottom: 14px;
+    }
+    .tool-name { font-family: var(--font-head); font-weight: 700; font-size: .95rem; }
+    .tool-cat { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── SKILLS ROW ── */
+    .skills-row {
+      display: flex; gap: 16px; flex-wrap: wrap; margin-top: 40px;
+    }
+    .skill-pill {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 12px 24px;
+      font-weight: 500; font-size: .9rem;
+      transition: border-color .2s;
+    }
+    .skill-pill:hover { border-color: rgba(79,108,255,.4); }
+    .skill-pill svg { color: var(--blue); flex-shrink: 0; }
+
+    /* ── PROJECTS ── */
+    #projets {}
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px; margin-top: 56px;
+    }
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+      cursor: default;
+    }
+    .project-card:hover {
+      border-color: rgba(79,108,255,.35);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+    .project-visual {
+      height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .pv-1 { background: linear-gradient(135deg, #1a1aff 0%, #0050ff 50%, #00c8ff 100%); }
+    .pv-2 { background: linear-gradient(135deg, #0a0a2e 0%, #1a1a6e 50%, #3b3bff 100%); }
+    .pv-3 { background: linear-gradient(135deg, #0d1b4b 0%, #1a3a8a 100%); }
+    .pv-4 { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #2a2a4e 100%); }
+
+    .project-visual-label {
+      font-family: var(--font-head);
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 800; color: rgba(255,255,255,.15);
+      letter-spacing: -.04em;
+      position: absolute; bottom: 12px; right: 16px;
+      line-height: 1;
+    }
+    .project-badge {
+      position: absolute; top: 16px; left: 16px;
+      background: rgba(0,0,0,.5);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 100px;
+      padding: 5px 12px;
+      font-size: .72rem; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--cyan);
+    }
+    .pv-emoji {
+      font-size: 3.5rem;
+      filter: drop-shadow(0 0 20px rgba(79,108,255,.6));
+    }
+
+    .project-body { padding: 28px; }
+    .project-num {
+      font-size: .72rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--blue); margin-bottom: 8px;
+    }
+    .project-title {
+      font-family: var(--font-head);
+      font-size: 1.25rem; font-weight: 700;
+      line-height: 1.2; margin-bottom: 12px;
+    }
+    .project-desc { font-size: .88rem; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+    .project-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      background: rgba(79,108,255,.1);
+      border: 1px solid rgba(79,108,255,.2);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: .72rem; font-weight: 500; color: var(--blue-light);
+    }
+    .project-result {
+      margin-top: 20px; padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+      font-size: .82rem; color: var(--muted);
+    }
+    .result-badge {
+      background: rgba(56,232,255,.1);
+      border: 1px solid rgba(56,232,255,.2);
+      border-radius: 100px; padding: 3px 10px;
+      font-size: .72rem; font-weight: 700; color: var(--cyan);
+    }
+
+    /* ── METHODOLOGY ── */
+    #methode { background: var(--bg2); }
+    .steps-row {
+      display: flex; gap: 0; margin-top: 56px;
+      overflow-x: auto; padding-bottom: 16px;
+    }
+    .step {
+      flex: 1; min-width: 140px;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 0 16px;
+      position: relative;
+    }
+    .step:not(:last-child)::after {
+      content: '';
+      position: absolute; top: 28px; left: calc(50% + 28px);
+      width: calc(100% - 56px); height: 1px;
+      background: linear-gradient(90deg, var(--blue), transparent);
+    }
+    .step-circle {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--surface);
+      border: 2px solid var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; margin-bottom: 16px;
+      box-shadow: 0 0 20px rgba(79,108,255,.2);
+      flex-shrink: 0;
+    }
+    .step-name {
+      font-family: var(--font-head);
+      font-size: .9rem; font-weight: 700;
+    }
+
+    /* ── CTA SECTION ── */
+    #contact {
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 0%, rgba(79,108,255,.15) 0%, transparent 70%);
+    }
+    .cta-title {
+      font-family: var(--font-head);
+      font-size: clamp(2.5rem, 6vw, 5.5rem);
+      font-weight: 800; line-height: 1;
+      letter-spacing: -.04em;
+      margin-bottom: 24px;
+    }
+    .cta-title .outline {
+      -webkit-text-stroke: 2px rgba(255,255,255,.3);
+      color: transparent;
+    }
+    .cta-sub { color: var(--muted); font-size: 1.05rem; max-width: 440px; margin: 0 auto 44px; }
+    .cta-email {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 14px 28px;
+      font-size: .95rem; color: var(--muted);
+      margin-top: 24px;
+      transition: border-color .2s, color .2s;
+    }
+    .cta-email:hover { border-color: rgba(79,108,255,.4); color: var(--white); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px var(--gutter);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-logo { font-family: var(--font-head); font-weight: 800; font-size: .95rem; }
+    .footer-logo span { color: var(--blue); }
+    .footer-copy { font-size: .8rem; color: var(--muted); }
+
+    /* ── REVEAL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+    .reveal-delay-5 { transition-delay: .5s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hero-stats { gap: 28px; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .steps-row { gap: 0; }
+      .step:not(:last-child)::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- ── NAVBAR ── -->
+  <nav>
+    <div class="nav-logo">Cyprien<span>.</span></div>
+    <div class="nav-links">
+      <a href="#outils">Compétences</a>
+      <a href="#projets">Projets</a>
+      <a href="#methode">Méthode</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a href="mailto:enoncyprien@gmail.com" class="nav-cta">Me contacter</a>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section id="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Disponible pour une collaboration</div>
+      <h1 class="hero-title">
+        Stratégie<br/>
+        <span class="accent">Digitale</span> &amp;<br/>
+        <span class="stroke">IA</span>
+      </h1>
+      <p class="hero-desc">
+        Je crée, analyse et optimise du contenu digital en exploitant les outils IA — pour transformer vos vues en résultats mesurables.
+      </p>
+      <div class="hero-actions">
+        <a href="#projets" class="btn-primary">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Voir mes projets
+        </a>
+        <a href="mailto:enoncyprien@gmail.com" class="btn-ghost">enoncyprien@gmail.com</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">+128<span>K%</span></div>
+          <div class="stat-label">Vues Instagram en 28 jours</div>
+        </div>
+        <div>
+          <div class="stat-num">447<span>K</span></div>
+          <div class="stat-label">Likes TikTok générés</div>
+        </div>
+        <div>
+          <div class="stat-num">4<span>+</span></div>
+          <div class="stat-label">Projets réalisés</div>
+        </div>
+        <div>
+          <div class="stat-num">6<span>+</span></div>
+          <div class="stat-label">Outils IA maîtrisés</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MARQUEE ── -->
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marqueeTrack">
+      <div class="marquee-item"><span class="marquee-dot"></span>Création de contenu</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Montage vidéo</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Branding digital</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>IA Générative</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Analytics Social Media</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Stratégie d'influence</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>A/B Testing</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Optimisation rétention</div>
+      <!-- duplicate for seamless loop -->
+      <div class="marquee-item"><span class="marquee-dot"></span>Création de contenu</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Montage vidéo</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Branding digital</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>IA Générative</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Analytics Social Media</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Stratégie d'influence</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>A/B Testing</div>
+      <div class="marquee-item"><span class="marquee-dot"></span>Optimisation rétention</div>
+    </div>
+  </div>
+
+  <!-- ── COMPÉTENCES & OUTILS ── -->
+  <section id="outils">
+    <span class="section-label reveal">Compétences &amp; Outils</span>
+    <h2 class="section-title reveal reveal-delay-1">Un stack IA complet<br/>au service de vos projets.</h2>
+    <p class="section-sub reveal reveal-delay-2">Esprit analytique · Travail d'équipe · Polyvalence</p>
+
+    <div class="skills-row reveal reveal-delay-3">
+      <div class="skill-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        Esprit analytique
+      </div>
+      <div class="skill-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Travail d'équipe
+      </div>
+      <div class="skill-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Polyvalence
+      </div>
+      <div class="skill-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        A/B Testing &amp; CTA
+      </div>
+      <div class="skill-pill">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Stratégie éditoriale
+      </div>
+    </div>
+
+    <div class="tools-grid">
+      <div class="tool-card reveal">
+        <div class="tool-icon">✂️</div>
+        <div class="tool-name">CapCut</div>
+        <div class="tool-cat">Montage vidéo</div>
+      </div>
+      <div class="tool-card reveal reveal-delay-1">
+        <div class="tool-icon">🎙️</div>
+        <div class="tool-name">Eleven Labs</div>
+        <div class="tool-cat">Lipsync · Audio IA</div>
+      </div>
+      <div class="tool-card reveal reveal-delay-2">
+        <div class="tool-icon">🎨</div>
+        <div class="tool-name">Higgsfield</div>
+        <div class="tool-cat">Photos IA</div>
+      </div>
+      <div class="tool-card reveal reveal-delay-3">
+        <div class="tool-icon">🎬</div>
+        <div class="tool-name">Klin AI</div>
+        <div class="tool-cat">Vidéos IA</div>
+      </div>
+      <div class="tool-card reveal reveal-delay-4">
+        <div class="tool-icon">📋</div>
+        <div class="tool-name">Notion</div>
+        <div class="tool-cat">Organisation · Gestion</div>
+      </div>
+      <div class="tool-card reveal reveal-delay-5">
+        <div class="tool-icon">📊</div>
+        <div class="tool-name">Meta Business Suite</div>
+        <div class="tool-cat">Analytics Social Media</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PROJETS ── -->
+  <section id="projets">
+    <span class="section-label reveal">Réalisations</span>
+    <h2 class="section-title reveal reveal-delay-1">4 projets,<br/>des résultats concrets.</h2>
+    <p class="section-sub reveal reveal-delay-2">De la stratégie à la production, chaque projet livre une valeur mesurable.</p>
+
+    <div class="projects-grid">
+
+      <!-- Projet 1 -->
+      <div class="project-card reveal">
+        <div class="project-visual pv-1">
+          <div class="pv-emoji">🤖</div>
+          <div class="project-visual-label">01</div>
+          <div class="project-badge">Instagram</div>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Projet 01</div>
+          <div class="project-title">Gestion d'influenceuse IA</div>
+          <div class="project-desc">
+            Création et développement d'un compte d'influenceuse virtuelle orienté lifestyle et monétisation digitale. De l'analyse de niche à la stratégie de conversion vues → euros.
+          </div>
+          <div class="project-tags">
+            <span class="tag">Analyse de niche</span>
+            <span class="tag">Persona & Branding</span>
+            <span class="tag">Planning éditorial</span>
+            <span class="tag">IA Générative</span>
+          </div>
+          <div class="project-result">
+            <span class="result-badge">+128 529%</span>
+            vues Instagram en 28 jours
+          </div>
+        </div>
+      </div>
+
+      <!-- Projet 2 -->
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-visual pv-2">
+          <div class="pv-emoji">🎖️</div>
+          <div class="project-visual-label">02</div>
+          <div class="project-badge">TikTok</div>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Projet 02</div>
+          <div class="project-title">Média TikTok — Storytelling Historique</div>
+          <div class="project-desc">
+            Conception et gestion d'un média TikTok de storytelling historique. Voix off IA, hooks accrocheurs, optimisation de la rétention et conversion organique.
+          </div>
+          <div class="project-tags">
+            <span class="tag">Analyse concurrentielle</span>
+            <span class="tag">Stratégie de contenu</span>
+            <span class="tag">A/B Testing</span>
+            <span class="tag">Hook & CTA</span>
+          </div>
+          <div class="project-result">
+            <span class="result-badge">447,3K likes</span>
+            · 15,3K abonnés
+          </div>
+        </div>
+      </div>
+
+      <!-- Projet 3 -->
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-visual pv-3">
+          <div class="pv-emoji">🤾</div>
+          <div class="project-visual-label">03</div>
+          <div class="project-badge">Branding</div>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Projet 03</div>
+          <div class="project-title">Maquette club handball</div>
+          <div class="project-desc">
+            Refonte visuelle complète de l'identité sociale d'un club de handball. Création de templates modernes et cohérents pour les publications match day.
+          </div>
+          <div class="project-tags">
+            <span class="tag">Identité visuelle</span>
+            <span class="tag">Templates sociaux</span>
+            <span class="tag">Avant/Après</span>
+          </div>
+          <div class="project-result">
+            <span class="result-badge">Refonte complète</span>
+            identité Instagram
+          </div>
+        </div>
+      </div>
+
+      <!-- Projet 4 -->
+      <div class="project-card reveal reveal-delay-3">
+        <div class="project-visual pv-4">
+          <div class="pv-emoji">✂️</div>
+          <div class="project-visual-label">04</div>
+          <div class="project-badge">Vidéo</div>
+        </div>
+        <div class="project-body">
+          <div class="project-num">Projet 04</div>
+          <div class="project-title">Tournage &amp; Montage Barber</div>
+          <div class="project-desc">
+            Captation et montage de contenus verticaux pour un barbier. Mise en valeur du savoir-faire artisanal avec un montage dynamique adapté aux réseaux.
+          </div>
+          <div class="project-tags">
+            <span class="tag">Tournage</span>
+            <span class="tag">Montage CapCut</span>
+            <span class="tag">Contenu vertical</span>
+          </div>
+          <div class="project-result">
+            <span class="result-badge">Production complète</span>
+            tournage → publication
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── MÉTHODOLOGIE ── -->
+  <section id="methode">
+    <span class="section-label reveal">Méthode de travail</span>
+    <h2 class="section-title reveal reveal-delay-1">Un process en<br/>6 étapes reproductibles.</h2>
+    <p class="section-sub reveal reveal-delay-2">Chaque projet suit la même rigueur : comprendre le marché, produire vite, optimiser en continu.</p>
+
+    <div class="steps-row">
+      <div class="step reveal">
+        <div class="step-circle">🔍</div>
+        <div class="step-name">Recherche</div>
+      </div>
+      <div class="step reveal reveal-delay-1">
+        <div class="step-circle">📈</div>
+        <div class="step-name">Analyse marché</div>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-circle">🎯</div>
+        <div class="step-name">Positionnement</div>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-circle">⚡</div>
+        <div class="step-name">Production</div>
+      </div>
+      <div class="step reveal reveal-delay-4">
+        <div class="step-circle">📊</div>
+        <div class="step-name">Analyse résultats</div>
+      </div>
+      <div class="step reveal reveal-delay-5">
+        <div class="step-circle">🚀</div>
+        <div class="step-name">Optimisation</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CONTACT CTA ── -->
+  <section id="contact">
+    <span class="section-label reveal">Contact</span>
+    <h2 class="cta-title reveal reveal-delay-1">
+      Travaillons<br/><span class="outline">ensemble.</span>
+    </h2>
+    <p class="cta-sub reveal reveal-delay-2">
+      Je mets mes compétences en production IA au service de vos projets — pour apporter une valeur concrète et mesurable.
+    </p>
+    <div class="reveal reveal-delay-3" style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+      <a href="mailto:enoncyprien@gmail.com" class="btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        M'envoyer un email
+      </a>
+    </div>
+    <a href="mailto:enoncyprien@gmail.com" class="cta-email reveal reveal-delay-4">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      enoncyprien@gmail.com
+    </a>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-logo">Cyprien Enon<span>.</span></div>
+    <div class="footer-copy">© 2026 · Stratégie Digitale &amp; IA · Bordeaux, France</div>
+  </footer>
+
+  <!-- ── SCRIPTS ── -->
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      cursor.style.transform = `translate(${mx - 5}px, ${my - 5}px)`;
+      ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => io.observe(el));
+
+    // Navbar background on scroll
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      nav.style.background = window.scrollY > 60
+        ? 'rgba(5,5,13,.95)'
+        : 'rgba(5,5,13,.7)';
+    });
+
+    // Parallax hero glow
+    document.addEventListener('mousemove', e => {
+      const x = (e.clientX / window.innerWidth - .5) * 30;
+      const y = (e.clientY / window.innerHeight - .5) * 30;
+      document.querySelector('.hero-glow').style.transform = `translate(${x}px, ${y}px)`;
+      document.querySelector('.hero-glow2').style.transform = `translate(${-x * .6}px, ${-y * .6}px)`;
+    });
+  </script>
+</body>
+</html>
